@@ -17,6 +17,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bd{font:500 clamp(11px,2.2vw,15px) Cinzel,serif;background:rgba(11,8,10,.6);border-left:2px solid var(--blood);padding:5px 9px;min-width:130px}
 #bd div{display:flex;justify-content:space-between;gap:10px}#bd .y{color:var(--gold)}
 #toast{position:absolute;left:0;right:0;bottom:92px;text-align:center;font:700 clamp(14px,3vw,20px) Cinzel,serif;opacity:0;transition:opacity .4s;text-shadow:0 0 8px #000}
+#pb{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);pointer-events:auto;cursor:pointer;width:40px;height:30px;font:700 11px Cinzel,serif;color:var(--bone);background:rgba(11,8,10,.6);border:1px solid var(--gold)}
 #rs{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 clamp(20px,5vw,36px) Cinzel,serif;color:#ff8a7a;text-shadow:0 0 18px #000;display:none}
 #sl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:8px;pointer-events:auto}
 #sl2{display:none;position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);gap:8px;flex-direction:column}
@@ -40,10 +41,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div class="top"><div class="me"><span>斬 Kills <b id="kc">0</b></span><span>死 Deaths <b id="dc">0</b></span></div><div id="tm">5:00</div><div id="bd"></div></div>
-<div id="toast"></div><div id="rs"></div>
+<button id="pb" aria-label="Pause">❚❚</button><div id="toast"></div><div id="rs"></div>
 <div id="sl"><div class="slot on" data-s="0"><i>1</i><span id="s0"></span></div><div class="slot" data-s="1"><i>2</i><span id="s1"></span></div></div><div id="sl2"><div class="slot on"><i>O</i><span id="t0"></span></div><div class="slot"><i>I</i><span id="t1"></span></div></div></div>
 <div id="tc"><div><span class="b" data-k="a">◀</span><span class="b" data-k="d">▶</span></div><div><span class="b" data-k="s">▼</span><span class="b" data-k="w">▲</span><span class="b big" data-k=" ">斬</span></div></div>
-<div id="ov"><h1>Shura</h1><p>Five bot samurai, one moonlit temple, five minutes. Fall and you rise again. The most kills rules the field.</p><p style="font-size:15px;opacity:.8">One player: A D move, W jump, S drop through, Space strike, 1 and 2 switch slots. Two players: P1 uses A D W S, Space, and 1 / 2. P2 uses the arrow keys, P to strike, and O / I to switch slots. Touch buttons control P1.</p><button class="go" data-m="1">One player</button><button class="go" data-m="2">Two players</button></div>
+<div id="ov"><h1>Shura</h1><p>Five bot samurai, one moonlit temple, five minutes. Fall and you rise again. The most kills rules the field.</p><p style="font-size:15px;opacity:.8">One player: A D move, W jump, S drop through, Space strike, 1 and 2 switch slots. Two players: P1 uses A D W S, Space, and 1 / 2. P2 uses the arrow keys, P to strike, and O / I to switch slots. Touch buttons control P1. Press Esc or the ❚❚ button to pause.</p><button class="go" data-m="1">One player</button><button class="go" data-m="2">Two players</button></div>
 <script>
 const $=id=>document.getElementById(id),C=$('c'),X=C.getContext('2d');
 const W=1800,H=560,GY=500;let sc=1,vw=900,oy=0;
@@ -90,7 +91,7 @@ function upd(f,dt,inp){const ctrl=!f.dead,py=f.y;if(f.dead)f.rt-=dt;if(f.dead&&f
  if(inp.at&&f.cd<=0)use(f);
  if(f.sw>0&&!f.hit&&f.a===0&&f.sw<=f.sd*.55){f.hit=1;const w=WP[f.s[0]];for(const e of F){if(e===f||e.dead||e.inv>0)continue;const dx=(e.x-f.x)*f.face;if(dx>-14&&dx<w.rng+14&&Math.abs(e.y-f.y)<58){dmg(e,w.dmg,f,f.face*320);burst(e.x-f.face*8,e.y-40,6,'#fff',200)}}}
  for(const m of IT)if(m.on&&m.landed&&Math.abs(m.x-f.x)<24&&m.y>=f.y-62&&m.y<=f.y+8){m.on=false;give(f,m.t)}}
-const K={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='1'&&P)P.a=0;if(k==='2'&&P)P.a=1;if(k==='o'&&P2)P2.a=0;if(k==='i'&&P2)P2.a=1;if([' ','arrowup','arrowdown'].includes(k))e.preventDefault()});addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+const K={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='escape')togglePause();if(k==='1'&&P)P.a=0;if(k==='2'&&P)P.a=1;if(k==='o'&&P2)P2.a=0;if(k==='i'&&P2)P2.a=1;if([' ','arrowup','arrowdown'].includes(k))e.preventDefault()});addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
 document.querySelectorAll('.b').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();K[k]=1},off=()=>K[k]=0;b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,off))});
 document.querySelectorAll('#sl .slot').forEach(s=>s.addEventListener('pointerdown',e=>{e.preventDefault();if(P)P.a=+s.dataset.s}));
 function step(dt){T+=dt;
@@ -110,7 +111,7 @@ function step(dt){T+=dt;
  if(state==='play'){tl-=dt;if(tl<=0){tl=0;end()}}}
 function end(){state='end';const s=[...F].sort((a,b)=>b.k-a.k||a.d-b.d);const w=s[0];
  $('ov').innerHTML='<h1 style="font-size:clamp(36px,9vw,72px)">'+(P2&&(w===P||w===P2)?w.name+' wins':w===P?'Victory':w.name+' rules')+'</h1><table><tr><th></th><th>Kills</th><th>Deaths</th></tr>'+s.map(f=>'<tr class="'+(f===P||f===P2?'y':'')+'"><td>'+f.name+'</td><td>'+f.k+'</td><td>'+f.d+'</td></tr>').join('')+'</table><button class="go" data-m="'+mode+'">Duel again</button><button class="go" id="mn" data-m="0">Change mode</button>';$('ov').style.display='flex'}
-document.addEventListener('click',e=>{const t=e.target;if(t.id==='mn'){$('ov').innerHTML=MENU;return}if(t.classList.contains('go')){document.activeElement.blur();mode=+t.dataset.m;reset();state='play';$('ov').style.display='none'}});
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='pb'){document.activeElement.blur();togglePause();return}if(t.id==='rsm'){state='play';$('ov').style.display='none';return}if(t.id==='mn'){state='menu';$('ov').innerHTML=MENU;$('ov').style.display='flex';return}if(t.classList.contains('go')){document.activeElement.blur();mode=+t.dataset.m;reset();state='play';$('ov').style.display='none'}});
 document.addEventListener('pointerup',e=>{if(e.target.classList&&e.target.classList.contains('go'))e.target.click()});
 function bg(){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f0b16');g.addColorStop(.6,'#2a1420');g.addColorStop(1,'#3a1a1e');X.fillStyle=g;X.fillRect(0,0,vw,H);
  const mx=vw*.72-camX*.03,my=120,rg=X.createRadialGradient(mx,my,10,mx,my,150);rg.addColorStop(0,'rgba(230,205,170,.5)');rg.addColorStop(1,'rgba(230,205,170,0)');X.fillStyle=rg;X.fillRect(mx-160,my-160,320,320);
@@ -178,7 +179,8 @@ function hud(){$('kc').textContent=P.k;$('dc').textContent=P.d;const m=Math.ceil
  document.querySelectorAll('#sl .slot').forEach((s,i)=>s.classList.toggle('on',P.a===i));if(P2){$('t0').textContent=nm(P2.s[0]);$('t1').textContent=P2.s[1]?nm(P2.s[1])+' x'+P2.ammo:'Empty';document.querySelectorAll('#sl2 .slot').forEach((s,i)=>s.classList.toggle('on',P2.a===i))}
  $('bd').innerHTML=[...F].sort((a,b)=>b.k-a.k||a.d-b.d).map(f=>'<div class="'+(f===P||f===P2?'y':'')+'"><span>'+f.name+'</span><span>'+f.k+' / '+f.d+'</span></div>').join('');
  const r=$('rs'),dl=[P,P2].filter(f=>f&&f.dead);r.style.display=dl.length&&state==='play'?'block':'none';r.textContent=dl.map(f=>(P2?f.name+' falls':'You fall')+'. Rise in '+Math.ceil(Math.max(0,f.rt))).join('   |   ')}
+function togglePause(){const o=$('ov');if(state==='play'){state='pause';o.innerHTML='<h1 style="font-size:clamp(36px,9vw,72px)">Paused</h1><button class="go" id="rsm">Resume</button><button class="go" data-m="'+mode+'">Restart</button><button class="go" id="mn">Main menu</button>';o.style.display='flex'}else if(state==='pause'){state='play';o.style.display='none'}}
 const MENU=$('ov').innerHTML;reset();let last=performance.now();
-function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;step(dt);draw(dt);if((hudT-=dt)<=0){hudT=.15;hud()}requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;if(state!=='pause')step(dt);draw(dt);if((hudT-=dt)<=0){hudT=.15;hud()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
