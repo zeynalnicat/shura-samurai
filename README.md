@@ -3,6 +3,8 @@
 
 Shura is a side-view samurai arena brawler set in a moonlit temple courtyard. Pagoda silhouettes stand against a blood-red sky, paper lanterns glow along wooden platforms, and crimson petals drift through the fog. You fight five bot samurai in a free-for-all, or bring a friend for two-player mode. Everyone dies and rises again, and for five minutes the only goal is to cut down more rivals than anyone else.
 
+Go and Kill them : https://shura-samurai.vercel.app/
+
 Each samurai is drawn with a topknot and headband, a kimono with an obi belt and shoulder plates, hakama trousers, and a katana with a guard and a scabbard at the hip. Swings leave a slash arc, and every hit throws the target back and staggers them, so a good strike can knock a rival off a platform.
 
 Weapons and health drop from the sky on small paper umbrellas and land in beams of light:
